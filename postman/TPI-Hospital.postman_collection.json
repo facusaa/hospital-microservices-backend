@@ -1,0 +1,2098 @@
+{
+  "info": {
+    "name": "TPI Hospital - Atencion Ambulatoria y Farmacia",
+    "description": "Coleccion reproducible del TPI. Orden: 00-Auth, 01-Flujo-Central, 02-Seguridad, 03-Reglas-de-Negocio, 04-Integracion-y-Resiliencia. La carpeta 05-Manual NO se ejecuta en el Runner.\nRequiere el stack levantado (docker compose up), los datos semilla de docker/initdb y el realm hospital-realm con los usuarios descriptos en la seccion 12 de la especificacion.\nEjecucion por consola: newman run TPI-Hospital.postman_collection.json -e local.postman_environment.json (ver seccion 12.5 de la especificacion)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00-Auth (ejecutar primero)",
+      "item": [
+        {
+          "name": "Token ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_admin\", pm.response.json().access_token);",
+                  "pm.test(\"Se obtuvo access_token\", () => pm.expect(pm.collectionVariables.get(\"token_admin\")).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{user_admin}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{pass_admin}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token OPERADOR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_operador\", pm.response.json().access_token);",
+                  "pm.test(\"Se obtuvo access_token\", () => pm.expect(pm.collectionVariables.get(\"token_operador\")).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{user_operador}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{pass_operador}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token PROFESIONAL (Dra. Gomez, MP-1001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_prof1\", pm.response.json().access_token);",
+                  "pm.test(\"Se obtuvo access_token\", () => pm.expect(pm.collectionVariables.get(\"token_prof1\")).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{user_prof1}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{pass_prof1}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token PROFESIONAL 2 (Dr. Fernandez, MP-1002)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_prof2\", pm.response.json().access_token);",
+                  "pm.test(\"Se obtuvo access_token\", () => pm.expect(pm.collectionVariables.get(\"token_prof2\")).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{user_prof2}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{pass_prof2}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token FARMACEUTICO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_farmaceutico\", pm.response.json().access_token);",
+                  "pm.test(\"Se obtuvo access_token\", () => pm.expect(pm.collectionVariables.get(\"token_farmaceutico\")).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{user_farmaceutico}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{pass_farmaceutico}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token tecnico MS_FARMACIA (client_credentials)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token_ms_farmacia\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "url": "{{keycloak_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{ms_farmacia_client_id}}"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{ms_farmacia_client_secret}}"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "description": "Obtiene los tokens que usan las demas carpetas. Los tokens expiran (por defecto 5 min en Keycloak): si aparecen 401 inesperados, volver a ejecutar esta carpeta."
+    },
+    {
+      "name": "01-Flujo-Central (turno -> consulta -> prescripcion -> dispensacion)",
+      "item": [
+        {
+          "name": "1.1 Registrar paciente (OPERADOR)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"dni_nuevo\", String(20000000 + Math.floor(Math.random() * 79999999)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"paciente_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/pacientes",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dni\": \"{{dni_nuevo}}\",\n  \"nombreCompleto\": \"Paciente de Prueba\",\n  \"fechaNacimiento\": \"1992-05-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Supuesto: el contrato de paciente (no definido en 8.3) usa dni, nombreCompleto y fechaNacimiento; la respuesta expone `id`."
+          }
+        },
+        {
+          "name": "1.2 Programar turno (OPERADOR)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.UTC(2031, 0, 1) + Math.floor(Math.random() * 3650) * 86400000);",
+                  "const p = n => String(n).padStart(2, \"0\");",
+                  "pm.collectionVariables.set(\"turno_inicio\", `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T09:00:00`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estado PROGRAMADO\", () => pm.expect(j.estado).to.eql(\"PROGRAMADO\"));",
+                  "pm.test(\"fechaHoraFin = inicio + 30 min\", () => pm.expect(j.fechaHoraFin.substring(11, 16)).to.eql(\"09:30\"));",
+                  "pm.collectionVariables.set(\"turno_id\", j.turnoId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pacienteId\": {{paciente_id}},\n  \"profesionalId\": 1,\n  \"fechaHoraInicio\": \"{{turno_inicio}}\",\n  \"duracionMinutos\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1.3 Registrar consulta (PROFESIONAL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"El turno pasa atomicamente a ATENDIDO\", () => pm.expect(j.estadoTurnoActualizado).to.eql(\"ATENDIDO\"));",
+                  "pm.collectionVariables.set(\"consulta_id\", j.consultaId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/consultas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"turnoId\": {{turno_id}},\n  \"diagnosticoObservaciones\": \"Faringoamigdalitis aguda bacteriana.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1.4 Emitir prescripcion AMOX-500 x16 (PROFESIONAL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"EMITIDA y VERIFICADA\", () => { pm.expect(j.estado).to.eql(\"EMITIDA\"); pm.expect(j.validacionFarmacia).to.eql(\"VERIFICADA\"); });",
+                  "pm.test(\"duracionDias presente\", () => pm.expect(j.duracionDias).to.eql(8));",
+                  "pm.collectionVariables.set(\"prescripcion_id\", j.prescripcionId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultaId\": {{consulta_id}},\n  \"medicamentoCodigo\": \"AMOX-500\",\n  \"cantidadIndicada\": 16,\n  \"duracionDias\": 8,\n  \"posologia\": \"1 comprimido cada 12 horas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1.5 Consultar prescripcion (FARMACEUTICO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Sigue EMITIDA\", () => pm.expect(j.estado).to.eql(\"EMITIDA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/{{prescripcion_id}}"
+          }
+        },
+        {
+          "name": "1.6 Dispensar bajo FEFO (FARMACEUTICO)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"solicitud_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Cantidad total = 16\", () => pm.expect(j.cantidadTotalDispensada).to.eql(16));",
+                  "pm.test(\"Estado ENTREGADO\", () => pm.expect(j.estado).to.eql(\"ENTREGADO\"));",
+                  "pm.test(\"Detalle en orden FEFO (vencimiento no decreciente)\", () => {",
+                  "  const f = j.detalles.map(d => d.fechaVencimiento);",
+                  "  pm.expect(f).to.eql([...f].sort());",
+                  "  pm.expect(j.detalles.reduce((s, d) => s + d.cantidadDescontada, 0)).to.eql(16);",
+                  "});",
+                  "pm.collectionVariables.set(\"dispensacion_id\", j.dispensacionId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"prescripcionId\": {{prescripcion_id}},\n  \"farmaceuticoMatricula\": \"F-88412\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Con los datos semilla intactos, la primera ejecucion toma 14 u. de LOT-AMOX-A y 2 u. de LOT-AMOX-B (saltea el lote VENCIDO y el BLOQUEADO). Ejecuciones siguientes consumen LOT-AMOX-B."
+          }
+        },
+        {
+          "name": "1.7 Prescripcion pasa a DISPENSADA (PROFESIONAL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Estado DISPENSADA\", () => pm.expect(j.estado).to.eql(\"DISPENSADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/{{prescripcion_id}}"
+          }
+        },
+        {
+          "name": "1.8 Reintento idempotente (mismo solicitudId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status in [200, 201]\", () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Devuelve la MISMA dispensacion sin descontar de nuevo\", () => pm.expect(j.dispensacionId).to.eql(pm.collectionVariables.get(\"dispensacion_id\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitudId\": \"{{solicitud_id}}\",\n  \"prescripcionId\": {{prescripcion_id}},\n  \"farmaceuticoMatricula\": \"F-88412\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "1.9 Comprobante de dispensacion (FARMACEUTICO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones/{{dispensacion_id}}"
+          }
+        },
+        {
+          "name": "1.10 Inventario (FARMACEUTICO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/inventario"
+          }
+        }
+      ],
+      "description": "Proceso central del MVP de punta a punta. Ejecutar en orden (Runner/Newman). Crea paciente y turno nuevos en cada corrida, por lo que es repetible."
+    },
+    {
+      "name": "02-Seguridad (401 / 403)",
+      "item": [
+        {
+          "name": "S-01 Sin token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/1"
+          }
+        },
+        {
+          "name": "S-02 Token invalido -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer token.invalido.firma"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/1"
+          }
+        },
+        {
+          "name": "S-03 OPERADOR emite prescripcion -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"AMOX-500\", \"cantidadIndicada\": 1, \"duracionDias\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S-04 PROFESIONAL dispensa -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"solicitudId\": \"00000000-0000-4000-8000-000000000001\", \"prescripcionId\": 2, \"farmaceuticoMatricula\": \"F-88412\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S-05 FARMACEUTICO cambia estado de prescripcion -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/2/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nuevoEstado\": \"DISPENSADA\", \"solicitudId\": \"00000000-0000-4000-8000-000000000002\", \"dispensacionId\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S-06 PROFESIONAL cambia estado de prescripcion -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/2/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nuevoEstado\": \"ANULADA\", \"solicitudId\": \"00000000-0000-4000-8000-000000000003\", \"motivo\": \"intento no autorizado\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S-07 OPERADOR da de alta medicamento -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/medicamentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"codigoCatalogo\": \"TEST-1\", \"nombreComercial\": \"Test\", \"principioActivo\": \"test\", \"terminoBusquedaFda\": \"test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S-08 FARMACEUTICO programa turno -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pacienteId\": 1, \"profesionalId\": 1, \"fechaHoraInicio\": \"2032-01-10T09:00:00\", \"duracionMinutos\": 30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "S-09 Profesional NO asignado emite sobre consulta ajena -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof2}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"AMOX-500\", \"cantidadIndicada\": 1, \"duracionDias\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Consulta 2 pertenece a MP-1001 (Dra. Gomez). Requiere que el usuario Keycloak `dr.fernandez` quede vinculado a la matricula MP-1002 (decision pendiente, ver spec 7.1 item 6)."
+          }
+        },
+        {
+          "name": "S-10 Profesional no habilitado (MP-1003) no puede recibir turnos -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pacienteId\": 1, \"profesionalId\": 3, \"fechaHoraInicio\": \"2030-03-05T09:00:00\", \"duracionMinutos\": 30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Supuesto: se usa 403 segun la seccion 8.4 (`habilitado = false`). La regla 4.1.1 no fija el codigo; confirmar."
+          }
+        }
+      ],
+      "description": "Casos sin credenciales y con permisos insuficientes. Cada caso corresponde a una celda 'denegado' de la matriz 7.3 de la especificacion."
+    },
+    {
+      "name": "03-Reglas-de-Negocio (rechazos y estados)",
+      "item": [
+        {
+          "name": "N-01 Turno superpuesto (09:15 vs 09:00-09:30) -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pacienteId\": 2, \"profesionalId\": 1, \"fechaHoraInicio\": \"2030-03-04T09:15:00\", \"duracionMinutos\": 30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-02 Mismo horario con OTRO profesional -> 201 (no hay superposicion)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.UTC(2031, 0, 1) + Math.floor(Math.random() * 3650) * 86400000);",
+                  "const p = n => String(n).padStart(2, \"0\");",
+                  "pm.collectionVariables.set(\"turno_inicio\", `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T09:00:00`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pacienteId\": 2, \"profesionalId\": 2, \"fechaHoraInicio\": \"{{turno_inicio}}\", \"duracionMinutos\": 30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-03a Turno base 09:00-09:30 (dia aleatorio, profesional 2) -> 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.UTC(2040, 0, 1) + Math.floor(Math.random() * 3650) * 86400000);",
+                  "const p = n => String(n).padStart(2, \"0\");",
+                  "pm.collectionVariables.set(\"turno_inicio_ady\", `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pacienteId\": 3, \"profesionalId\": 2, \"fechaHoraInicio\": \"{{turno_inicio_ady}}T09:00:00\", \"duracionMinutos\": 30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Prepara N-03b. Ejecutar N-03a y N-03b juntos y en orden."
+          }
+        },
+        {
+          "name": "N-03b Turno adyacente 09:30-10:00 (borde abierto) -> 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_operador}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/turnos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pacienteId\": 3, \"profesionalId\": 2, \"fechaHoraInicio\": \"{{turno_inicio_ady}}T09:30:00\", \"duracionMinutos\": 30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Intervalos [I,F): 09:00-09:30 y 09:30-10:00 no se intersectan (I1 < F2 y F1 > I2 no se cumple), por lo que se acepta."
+          }
+        },
+        {
+          "name": "N-04 Consulta sobre turno CANCELADO -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/consultas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"turnoId\": 5, \"diagnosticoObservaciones\": \"no deberia registrarse\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-05 Segunda consulta sobre el mismo turno -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/consultas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"turnoId\": 6, \"diagnosticoObservaciones\": \"duplicada\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-06 cantidadIndicada = 0 -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"AMOX-500\", \"cantidadIndicada\": 0, \"duracionDias\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-07 duracionDias negativa -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"AMOX-500\", \"cantidadIndicada\": 10, \"duracionDias\": -1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-08 Medicamento inexistente en catalogo -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"NOEXISTE-0\", \"cantidadIndicada\": 10, \"duracionDias\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-09 Medicamento con alerta sanitaria (CLOP-75) -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"CLOP-75\", \"cantidadIndicada\": 28, \"duracionDias\": 28}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-10 Anular prescripcion ya DISPENSADA (P1) -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/1/anular"
+          }
+        },
+        {
+          "name": "N-11 Notificacion tardia ANULADA sobre DISPENSADA (MS_FARMACIA) -> 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ms_farmacia}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/1/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nuevoEstado\": \"ANULADA\", \"solicitudId\": \"11111111-1111-4111-8111-111111111111\", \"motivo\": \"notificacion desactualizada\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-12 Notificacion DISPENSADA repetida (misma solicitudId) -> 200 sin cambios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Sigue DISPENSADA\", () => pm.expect(j.estado).to.eql(\"DISPENSADA\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ms_farmacia}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones/1/estado",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nuevoEstado\": \"DISPENSADA\", \"solicitudId\": \"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\", \"dispensacionId\": 1, \"motivo\": \"reintento\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-13 Redispensar prescripcion ya dispensada (solicitudId nueva) -> 409",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"solicitud_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"solicitudId\": \"{{solicitud_id}}\", \"prescripcionId\": 1, \"farmaceuticoMatricula\": \"F-88412\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-14 Stock insuficiente (P2: IBU-400 x20, hay 5) -> 409 sin descontar",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"solicitud_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"solicitudId\": \"{{solicitud_id}}\", \"prescripcionId\": 2, \"farmaceuticoMatricula\": \"F-88412\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-15 Dispensar con medicamento sin primera revision FDA (P3: PARA-500) -> 503",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"solicitud_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(503);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"solicitudId\": \"{{solicitud_id}}\", \"prescripcionId\": 3, \"farmaceuticoMatricula\": \"F-88412\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N-16 Aptitud: medicamento apto (AMOX-500) -> 200 apto=true",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"apto=true\", () => pm.expect(j.apto).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/medicamentos/AMOX-500/aptitud"
+          }
+        },
+        {
+          "name": "N-17 Aptitud: con alerta (CLOP-75) -> 200 apto=false",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"apto=false y alertaActiva\", () => { pm.expect(j.apto).to.eql(false); pm.expect(j.alertaActiva).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/medicamentos/CLOP-75/aptitud"
+          }
+        },
+        {
+          "name": "N-18 Aptitud: inexistente -> 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/medicamentos/NOEXISTE-0/aptitud"
+          }
+        },
+        {
+          "name": "N-19 Aptitud: sin clasificacion inicial (PARA-500) -> 503",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(503);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/medicamentos/PARA-500/aptitud"
+          }
+        }
+      ],
+      "description": "Reglas del dominio: casos normales, limites y rechazos. Cada item corresponde a una regla de la seccion 4 (ver matriz de trazabilidad 12.6)."
+    },
+    {
+      "name": "04-Integracion-y-Resiliencia",
+      "item": [
+        {
+          "name": "I-01 Emision con aptitud no concluyente (PARA-500) -> 201 con validacionFarmacia=PENDIENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"EMITIDA con validacion PENDIENTE (fallback)\", () => { pm.expect(j.estado).to.eql(\"EMITIDA\"); pm.expect(j.validacionFarmacia).to.eql(\"PENDIENTE\"); });",
+                  "pm.test(\"Incluye advertencia\", () => pm.expect(j.advertencia).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"PARA-500\", \"cantidadIndicada\": 10, \"duracionDias\": 5, \"posologia\": \"1 comprimido cada 8 horas\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Error de integracion CONTROLADO sin detener contenedores: ms-farmacia responde 503 para un medicamento PENDIENTE_INICIAL y ms-atencion aplica el fallback. Crea una prescripcion nueva por ejecucion."
+          }
+        },
+        {
+          "name": "I-05 Auditoria de integraciones (FARMACEUTICO)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/auditoria"
+          }
+        }
+      ],
+      "description": "Automatica y repetible (I-01 crea una prescripcion nueva por corrida)."
+    },
+    {
+      "name": "05-Manual (NO ejecutar en Runner/Newman)",
+      "item": [
+        {
+          "name": "M-01 Emision con ms-farmacia detenido -> 201 PENDIENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"validacionFarmacia=PENDIENTE\", () => pm.expect(j.validacionFarmacia).to.eql(\"PENDIENTE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_prof1}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/atencion/prescripciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consultaId\": 2, \"medicamentoCodigo\": \"AMOX-500\", \"cantidadIndicada\": 10, \"duracionDias\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "PRECONDICION MANUAL: `docker stop tpi-ms-farmacia`. Luego `docker start tpi-ms-farmacia`. Excluir de la ejecucion automatica."
+          }
+        },
+        {
+          "name": "M-02 Dispensacion con ms-atencion detenido -> 503 sin tocar stock",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"solicitud_id\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"Content-Type application/problem+json\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"problem+json\"));",
+                  "pm.test(\"ProblemDetail con campos obligatorios\", () => {",
+                  "  const j = pm.response.json();",
+                  "  [\"type\",\"title\",\"status\",\"detail\",\"instance\",\"timestamp\"].forEach(k => pm.expect(j, k).to.have.property(k));",
+                  "  pm.expect(j.status).to.eql(503);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/dispensaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"solicitudId\": \"{{solicitud_id}}\", \"prescripcionId\": 2, \"farmaceuticoMatricula\": \"F-88412\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "PRECONDICION MANUAL: `docker stop tpi-ms-atencion`. Luego `docker start tpi-ms-atencion`. Verificar con GET /api/farmacia/inventario que el stock no cambio."
+          }
+        },
+        {
+          "name": "M-03 Sincronizar alertas OpenFDA (FARMACEUTICO) -> 200 o 503",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status in [200, 503]\", () => pm.expect([200, 503]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_farmaceutico}}"
+              }
+            ],
+            "url": "{{gateway_url}}/api/farmacia/medicamentos/4/alertas",
+            "description": "Depende de internet y de api.fda.gov. 200: PARA-500 deja de ser PENDIENTE_INICIAL. 503: OpenFDA no disponible, el sistema no asume 'sin alertas'."
+          }
+        }
+      ],
+      "description": "Requieren detener contenedores o Internet, o cambian estado de forma irreversible (M-03). Ejecutar de a uno, siguiendo la descripcion de cada request. Para repetir la demo: docker compose down -v && docker compose up -d."
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway_url",
+      "value": "http://localhost:9000"
+    },
+    {
+      "key": "keycloak_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "realm",
+      "value": "hospital-realm"
+    },
+    {
+      "key": "client_id",
+      "value": "hospital-api-client"
+    }
+  ]
+}

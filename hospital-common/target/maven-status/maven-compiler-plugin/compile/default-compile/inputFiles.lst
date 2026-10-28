@@ -1,0 +1,11 @@
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\dto\ActualizarEstadoPrescripcionRequest.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\dto\AptitudMedicamentoDTO.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\dto\EstadoPrescripcionActualizadoDTO.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\dto\PrescripcionDTO.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\enums\EstadoPrescripcion.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\enums\EstadoValidacionFarmacia.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\error\ProblemDetailBuilder.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\exception\RecursoNoEncontradoException.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\exception\ReglaNegocioVioladaException.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\exception\ServicioExternoNoDisponibleException.java
+C:\facultad\BDA\Mi Carpeta BDA - Marcos Battigane\Practico\TPI-3K9\tpi-backend\hospital-common\src\main\java\ar\edu\utn\bda\common\http\HttpHeadersConstants.java

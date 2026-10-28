@@ -1,11 +1,11 @@
-package ar.edu.utn.bda.common;
+package ar.edu.utn.bda.farmacia;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class HospitalCommonApplication {
+public class FarmaciaApplication {
     public static void main(String[] args) {
-        SpringApplication.run(HospitalCommonApplication.class, args);
+        SpringApplication.run(FarmaciaApplication.class, args);
     }
 }
