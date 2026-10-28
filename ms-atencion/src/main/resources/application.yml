@@ -26,6 +26,8 @@ spring:
           jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8080/realms/hospital-realm/protocol/openid-connect/certs}
 
 app:
+  security:
+    enabled: ${APP_SECURITY_ENABLED:true}
   service:
     farmacia-url: ${APP_SERVICE_FARMACIA_URL:http://localhost:8082}
     timeout: 5s
