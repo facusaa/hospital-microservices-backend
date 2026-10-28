@@ -47,7 +47,7 @@ public class PrescripcionController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('PROFESIONAL', 'FARMACEUTICO', 'ADMIN', 'MS_FARMACIA')")
     @Operation(summary = "Obtiene los detalles completos de una prescripción por su ID")
-    public ResponseEntity<PrescripcionResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<PrescripcionResponse> obtenerPorId(@PathVariable("id") Long id) {
         return ResponseEntity.ok(prescripcionService.obtenerPorId(id));
     }
 
@@ -55,7 +55,7 @@ public class PrescripcionController {
     @PreAuthorize("hasAnyRole('PROFESIONAL', 'ADMIN')")
     @Operation(summary = "Anula una prescripción médica que aún se encuentre en estado EMITIDA")
     public ResponseEntity<PrescripcionResponse> anularPrescripcion(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @AuthenticationPrincipal Jwt jwt) {
         PrescripcionResponse res = prescripcionService.anularPrescripcion(id, jwt);
         return ResponseEntity.ok(res);
@@ -65,7 +65,7 @@ public class PrescripcionController {
     @PreAuthorize("hasRole('MS_FARMACIA')")
     @Operation(summary = "Endpoint técnico idempotente invocado por ms-farmacia para transicionar a DISPENSADA o ANULADA")
     public ResponseEntity<EstadoPrescripcionActualizadoDTO> actualizarEstado(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody ActualizarEstadoPrescripcionRequest req) {
         EstadoPrescripcionActualizadoDTO res = prescripcionService.actualizarEstadoDesdeFarmacia(id, req);
         return ResponseEntity.ok(res);

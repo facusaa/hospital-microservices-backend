@@ -44,7 +44,7 @@ public class ConsultaController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('PROFESIONAL', 'ADMIN')")
     @Operation(summary = "Obtiene los datos de una consulta por su ID")
-    public ResponseEntity<ConsultaResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<ConsultaResponse> obtenerPorId(@PathVariable("id") Long id) {
         return ResponseEntity.ok(consultaService.obtenerPorId(id));
     }
 }

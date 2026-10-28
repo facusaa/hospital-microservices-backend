@@ -40,7 +40,7 @@ public class PacienteController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('OPERADOR', 'PROFESIONAL', 'ADMIN')")
     @Operation(summary = "Obtiene los datos de un paciente por su ID")
-    public ResponseEntity<PacienteResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<PacienteResponse> obtenerPorId(@PathVariable("id") Long id) {
         return ResponseEntity.ok(pacienteService.obtenerPorId(id));
     }
 }

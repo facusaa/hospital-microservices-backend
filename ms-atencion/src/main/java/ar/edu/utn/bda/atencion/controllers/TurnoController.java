@@ -42,14 +42,14 @@ public class TurnoController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('OPERADOR', 'PROFESIONAL', 'ADMIN')")
     @Operation(summary = "Obtiene los datos de un turno por su ID")
-    public ResponseEntity<TurnoResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<TurnoResponse> obtenerPorId(@PathVariable("id") Long id) {
         return ResponseEntity.ok(turnoService.obtenerPorId(id));
     }
 
     @PatchMapping("/{id}/estado")
     @PreAuthorize("hasAnyRole('OPERADOR', 'PROFESIONAL', 'ADMIN')")
     @Operation(summary = "Permite cancelar un turno en estado PROGRAMADO")
-    public ResponseEntity<TurnoResponse> cambiarEstado(@PathVariable Long id,
+    public ResponseEntity<TurnoResponse> cambiarEstado(@PathVariable("id") Long id,
                                                       @Valid @RequestBody CambioEstadoTurnoRequest req) {
         TurnoResponse res = turnoService.cambiarEstado(id, req);
         return ResponseEntity.ok(res);

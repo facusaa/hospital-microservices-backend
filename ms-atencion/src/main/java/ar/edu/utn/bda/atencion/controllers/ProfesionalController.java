@@ -40,7 +40,7 @@ public class ProfesionalController {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('OPERADOR', 'PROFESIONAL', 'ADMIN')")
     @Operation(summary = "Obtiene los datos de un profesional por su ID")
-    public ResponseEntity<ProfesionalResponse> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<ProfesionalResponse> obtenerPorId(@PathVariable("id") Long id) {
         return ResponseEntity.ok(profesionalService.obtenerPorId(id));
     }
 }
