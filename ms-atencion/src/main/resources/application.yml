@@ -9,6 +9,8 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:user_atencion}
     password: ${SPRING_DATASOURCE_PASSWORD:password_atencion}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 3000
   jpa:
     hibernate:
       ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:validate}
