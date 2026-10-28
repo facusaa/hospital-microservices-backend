@@ -1,4 +1,55 @@
+# Compiled Java class files
+*.class
+
+# Log files
+*.log
+logs/
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Virtual machine crash logs
+hs_err_pid*
+replay_pid*
+
+# Maven build directories (CRÍTICO: nunca subir artefactos compilados)
+target/
+**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs y Editores (específicos de cada desarrollador)
 .idea/
-.github/
 *.iml
-.env/
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# Metadatos del Sistema Operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variables de entorno y secretos (CRÍTICO: nunca subir credenciales reales)
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Docker volumes locales
+pgdata/
