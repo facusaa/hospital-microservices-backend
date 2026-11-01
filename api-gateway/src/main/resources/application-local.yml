@@ -1,0 +1,13 @@
+# =============================================================================
+# Perfil Local (Desarrollo y Pruebas sin Docker)
+# Ejecutar con: mvn spring-boot:run -pl api-gateway -Dspring-boot.run.profiles=local
+# =============================================================================
+server:
+  port: 9000
+
+app:
+  service:
+    atencion:
+      url: http://localhost:8081
+    farmacia:
+      url: http://localhost:8082

@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:9000}
+
+spring:
+  application:
+    name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8080/realms/hospital-realm/protocol/openid-connect/certs}
+
+app:
+  service:
+    atencion:
+      url: ${APP_SERVICE_ATENCION_URL:http://localhost:8081}
+    farmacia:
+      url: ${APP_SERVICE_FARMACIA_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
+    ar.edu.utn.bda.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.security: INFO

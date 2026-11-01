@@ -1,0 +1,483 @@
+{
+  "id": "hospital-realm",
+  "realm": "hospital-realm",
+  "displayName": "Hospital Privado - TPI BDA 2026",
+  "displayNameHtml": "<b>Hospital Privado</b> - TPI BDA 2026",
+  "notBefore": 0,
+  "defaultSignatureAlgorithm": "RS256",
+  "revokeRefreshToken": false,
+  "refreshTokenMaxReuse": 0,
+  "accessTokenLifespan": 3600,
+  "accessTokenLifespanForImplicitFlow": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "ssoSessionIdleTimeoutRememberMe": 0,
+  "ssoSessionMaxLifespanRememberMe": 0,
+  "offlineSessionIdleTimeout": 2592000,
+  "offlineSessionMaxLifespanEnabled": false,
+  "offlineSessionMaxLifespan": 5184000,
+  "clientSessionIdleTimeout": 0,
+  "clientSessionMaxLifespan": 0,
+  "clientOfflineSessionIdleTimeout": 0,
+  "clientOfflineSessionMaxLifespan": 0,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanUserAction": 300,
+  "accessCodeLifespanLogin": 1800,
+  "actionTokenGeneratedByAdminLifespan": 43200,
+  "actionTokenGeneratedByUserLifespan": 300,
+  "oauth2DeviceCodeLifespan": 600,
+  "oauth2DevicePollingInterval": 5,
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "registrationEmailAsUsername": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": false,
+  "roles": {
+    "realm": [
+      {
+        "id": "role-admin-id",
+        "name": "ADMIN",
+        "description": "Administrador total del hospital",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-operador-id",
+        "name": "OPERADOR",
+        "description": "Personal administrativo y recepcion de pacientes",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-administrativo-id",
+        "name": "ADMINISTRATIVO",
+        "description": "Sinonimo de OPERADOR",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-profesional-id",
+        "name": "PROFESIONAL",
+        "description": "Profesional medico matriculado",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-medico-id",
+        "name": "MEDICO",
+        "description": "Sinonimo de PROFESIONAL",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-farmaceutico-id",
+        "name": "FARMACEUTICO",
+        "description": "Farmaceutico responsable de dispensacion y stock",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-ms-farmacia-id",
+        "name": "MS_FARMACIA",
+        "description": "Service Account M2M para microservicio farmacia",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      },
+      {
+        "id": "role-ms-atencion-id",
+        "name": "MS_ATENCION",
+        "description": "Service Account M2M para microservicio atencion",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "hospital-realm"
+      }
+    ],
+    "client": {}
+  },
+  "defaultRoles": [
+    "offline_access",
+    "uma_authorization"
+  ],
+  "requiredCredentials": [
+    "password"
+  ],
+  "clientScopes": [
+    {
+      "id": "scope-roles-id",
+      "name": "roles",
+      "description": "OpenID Connect scope for mapping user roles to token",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "true",
+        "consent.screen.text": "${rolesScopeConsentText}"
+      },
+      "protocolMappers": [
+        {
+          "id": "mapper-realm-roles-id",
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "foo",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true"
+          }
+        },
+        {
+          "id": "mapper-client-roles-id",
+          "name": "client roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "foo",
+            "access.token.claim": "true",
+            "claim.name": "resource_access.${client_id}.roles",
+            "jsonType.label": "String",
+            "multivalued": "true"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-profile-id",
+      "name": "profile",
+      "description": "OpenID Connect built-in scope: profile",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true",
+        "consent.screen.text": "${profileScopeConsentText}"
+      },
+      "protocolMappers": [
+        {
+          "id": "mapper-username-id",
+          "name": "username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "username",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-email-id",
+      "name": "email",
+      "description": "OpenID Connect built-in scope: email",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "true",
+        "consent.screen.text": "${emailScopeConsentText}"
+      },
+      "protocolMappers": [
+        {
+          "id": "mapper-email-id",
+          "name": "email",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "userinfo.token.claim": "true",
+            "user.attribute": "email",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "email",
+            "jsonType.label": "String"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-web-origins-id",
+      "name": "web-origins",
+      "description": "OpenID Connect scope for mapping allowed web origins",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "id": "mapper-web-origins-id",
+          "name": "allowed web origins",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-allowed-origins-mapper",
+          "consentRequired": false,
+          "config": {}
+        }
+      ]
+    }
+  ],
+  "defaultDefaultClientScopes": [
+    "roles",
+    "profile",
+    "email",
+    "web-origins"
+  ],
+  "defaultOptionalClientScopes": [
+    "offline_access"
+  ],
+  "clients": [
+    {
+      "id": "client-hospital-api-id",
+      "clientId": "hospital-api-client",
+      "name": "Hospital API Client (Postman / Swagger / Web)",
+      "rootUrl": "",
+      "baseUrl": "",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "*"
+      ],
+      "webOrigins": [
+        "*"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "offline_access"
+      ]
+    },
+    {
+      "id": "client-ms-farmacia-id",
+      "clientId": "ms-farmacia-client",
+      "name": "Microservicio Farmacia M2M",
+      "rootUrl": "",
+      "baseUrl": "",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-farmacia-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "access.token.lifespan": "3600"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "id": "client-ms-atencion-id",
+      "clientId": "ms-atencion-client",
+      "name": "Microservicio Atencion M2M",
+      "rootUrl": "",
+      "baseUrl": "",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "dev-atencion-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "access.token.lifespan": "3600"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "id": "user-admin-id",
+      "username": "admin.hospital",
+      "firstName": "Admin",
+      "lastName": "Hospital",
+      "email": "admin@hospital.utn.edu.ar",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "ADMINISTRATIVO"
+      ],
+      "clientRoles": {}
+    },
+    {
+      "id": "user-operador-id",
+      "username": "operador1",
+      "firstName": "Operador",
+      "lastName": "Recepcion",
+      "email": "operador1@hospital.utn.edu.ar",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "OPERADOR",
+        "ADMINISTRATIVO"
+      ],
+      "clientRoles": {}
+    },
+    {
+      "id": "user-prof1-id",
+      "username": "dr.gomez",
+      "firstName": "Martin",
+      "lastName": "Gomez",
+      "email": "dr.gomez@hospital.utn.edu.ar",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PROFESIONAL",
+        "MEDICO"
+      ],
+      "clientRoles": {}
+    },
+    {
+      "id": "user-prof2-id",
+      "username": "dr.fernandez",
+      "firstName": "Laura",
+      "lastName": "Fernandez",
+      "email": "dr.fernandez@hospital.utn.edu.ar",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "PROFESIONAL",
+        "MEDICO"
+      ],
+      "clientRoles": {}
+    },
+    {
+      "id": "user-farm-id",
+      "username": "farmaceutico1",
+      "firstName": "Carlos",
+      "lastName": "Farmacia",
+      "email": "farmaceutico1@hospital.utn.edu.ar",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dev1234",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "FARMACEUTICO"
+      ],
+      "clientRoles": {}
+    },
+    {
+      "id": "sa-ms-farmacia-user-id",
+      "username": "service-account-ms-farmacia-client",
+      "email": "service-account-ms-farmacia-client@placeholder.org",
+      "enabled": true,
+      "serviceAccountClientId": "ms-farmacia-client",
+      "realmRoles": [
+        "MS_FARMACIA"
+      ],
+      "clientRoles": {}
+    },
+    {
+      "id": "sa-ms-atencion-user-id",
+      "username": "service-account-ms-atencion-client",
+      "email": "service-account-ms-atencion-client@placeholder.org",
+      "enabled": true,
+      "serviceAccountClientId": "ms-atencion-client",
+      "realmRoles": [
+        "MS_ATENCION"
+      ],
+      "clientRoles": {}
+    }
+  ]
+}

@@ -11,7 +11,7 @@
     </parent>
     <artifactId>hospital-common</artifactId>
     <packaging>jar</packaging>
-    <description>Contratos, enums, excepciones base y utilidades RFC 7807 compartidos (sin entidades JPA ni logica de negocio).</description>
+    <description>Contratos, enums, excepciones base, utilidades RFC 7807 y seguridad JWT compartidos.</description>
 
     <dependencies>
         <!-- ProblemDetail, HttpStatus (spring-web) -->
@@ -23,6 +23,12 @@
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!-- Spring Security OAuth2 Resource Server para converter de roles de Keycloak -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
 
         <dependency>
