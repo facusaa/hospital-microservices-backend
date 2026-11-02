@@ -46,8 +46,7 @@ CREATE TABLE IF NOT EXISTS dispensacion (
   estado VARCHAR(40) NOT NULL CHECK (estado IN ('ENTREGADO','ENTREGADO_PENDIENTE_NOTIFICACION','RECHAZADO')),
   motivo_rechazo VARCHAR(150)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS uq_dispensacion_prescripcion_exitosa
-  ON dispensacion (prescripcion_id) WHERE estado IN ('ENTREGADO','ENTREGADO_PENDIENTE_NOTIFICACION');
+CREATE INDEX IF NOT EXISTS uq_dispensacion_prescripcion_exitosa ON dispensacion (prescripcion_id);
 CREATE TABLE IF NOT EXISTS detalle_dispensacion (
   id BIGSERIAL PRIMARY KEY,
   dispensacion_id BIGINT NOT NULL REFERENCES dispensacion(id),

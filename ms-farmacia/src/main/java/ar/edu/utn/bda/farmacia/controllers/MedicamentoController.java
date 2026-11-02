@@ -47,14 +47,14 @@ public class MedicamentoController {
     @Operation(summary = "Aptitud sanitaria (solo lectura, no consulta stock)")
     @GetMapping("/{codigo}/aptitud")
     @PreAuthorize("hasAnyRole('PROFESIONAL','FARMACEUTICO','ADMIN','MS_ATENCION')")
-    public AptitudMedicamentoResponse aptitud(@PathVariable String codigo) {
+    public AptitudMedicamentoResponse aptitud(@PathVariable("codigo") String codigo) {
         return aptitud.evaluar(codigo);
     }
 
     @Operation(summary = "Fuerza la sincronizaciÃ³n con OpenFDA (503 si OpenFDA no responde)")
     @PostMapping("/{id}/alertas")
     @PreAuthorize("hasAnyRole('FARMACEUTICO','ADMIN')")
-    public ResultadoSincronizacion sincronizar(@PathVariable Long id) {
+    public ResultadoSincronizacion sincronizar(@PathVariable("id") Long id) {
         ResultadoSincronizacion r = alertas.sincronizar(id);
         if (!r.exito()) {
             throw new ServicioNoDisponibleException("OpenFDA no disponible: " + r.detalle()
@@ -66,7 +66,7 @@ public class MedicamentoController {
     @Operation(summary = "Alertas registradas para un medicamento")
     @GetMapping("/{id}/alertas")
     @PreAuthorize("hasAnyRole('FARMACEUTICO','ADMIN')")
-    public List<AlertaResponse> alertas(@PathVariable Long id) {
+    public List<AlertaResponse> alertas(@PathVariable("id") Long id) {
         return medicamentos.alertasDe(id);
     }
 }

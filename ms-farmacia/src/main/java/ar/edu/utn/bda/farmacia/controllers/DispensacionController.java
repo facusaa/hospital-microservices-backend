@@ -40,7 +40,7 @@ public class DispensacionController {
     @Operation(summary = "Comprobante de dispensaciÃ³n con desglose de lotes")
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('FARMACEUTICO','ADMIN')")
-    public DispensacionResponse obtener(@PathVariable Long id) {
+    public DispensacionResponse obtener(@PathVariable("id") Long id) {
         return service.obtener(id);
     }
 }
