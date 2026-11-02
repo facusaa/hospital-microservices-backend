@@ -1,0 +1,25 @@
+$kind: collection
+description: |-
+  Coleccion reproducible del TPI. Orden: 00-Auth, 01-Flujo-Central, 02-Seguridad, 03-Reglas-de-Negocio, 04-Integracion-y-Resiliencia. La carpeta 05-Manual NO se ejecuta en el Runner.
+  Requiere el stack levantado (docker compose up), los datos semilla de docker/initdb y el realm hospital-realm con los usuarios descriptos en la seccion 12 de la especificacion.
+  Ejecucion por consola: newman run TPI-Hospital.postman_collection.json -e local.postman_environment.json (ver seccion 12.5 de la especificacion)
+variables:
+  - key: gateway_url
+    value: http://localhost:9000
+    disabled: false
+    secret: false
+  - key: keycloak_url
+    value: http://localhost:8080
+    disabled: false
+    secret: false
+  - key: realm
+    value: hospital-realm
+    disabled: false
+    secret: false
+  - key: client_id
+    value: hospital-api-client
+    disabled: false
+    secret: false
+  - key: bearer_token_15ax
+    secret: true
+    disabled: false

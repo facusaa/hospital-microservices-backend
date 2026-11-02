@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Supuesto: el contrato de paciente (no definido en 8.3) usa dni, nombreCompleto y fechaNacimiento; la respuesta expone `id`."
+url: "{{gateway_url}}/api/atencion/pacientes"
+method: POST
+headers:
+  Authorization: Bearer {{token_operador}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dni": "{{dni_nuevo}}",
+      "nombreCompleto": "Paciente de Prueba",
+      "fechaNacimiento": "1992-05-10"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set("dni_nuevo", String(20000000 + Math.floor(Math.random() * 79999999)));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      pm.collectionVariables.set("paciente_id", pm.response.json().id);
+    language: text/javascript
+order: 1000

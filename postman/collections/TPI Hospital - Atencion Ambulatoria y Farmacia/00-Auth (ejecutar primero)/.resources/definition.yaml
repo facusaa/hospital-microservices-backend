@@ -1,0 +1,3 @@
+$kind: collection
+description: "Obtiene los tokens que usan las demas carpetas. Los tokens expiran (por defecto 5 min en Keycloak): si aparecen 401 inesperados, volver a ejecutar esta carpeta."
+order: 1000
