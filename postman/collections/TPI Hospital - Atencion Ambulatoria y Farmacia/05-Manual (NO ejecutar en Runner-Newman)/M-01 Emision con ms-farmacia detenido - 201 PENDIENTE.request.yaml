@@ -1,0 +1,19 @@
+$kind: http-request
+name: M-01 Emision con ms-farmacia detenido -> 201 PENDIENTE
+description: "PRECONDICION MANUAL: `docker stop tpi-ms-farmacia`. Luego `docker start tpi-ms-farmacia`. Excluir de la ejecucion automatica."
+url: "{{gateway_url}}/api/atencion/prescripciones"
+method: POST
+headers:
+  Authorization: Bearer {{token_prof1}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"consultaId": 2, "medicamentoCodigo": "AMOX-500", "cantidadIndicada": 10, "duracionDias": 5}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      const j = pm.response.json();
+      pm.test("validacionFarmacia=PENDIENTE", () => pm.expect(j.validacionFarmacia).to.eql("PENDIENTE"));
+    language: text/javascript
+order: 1000

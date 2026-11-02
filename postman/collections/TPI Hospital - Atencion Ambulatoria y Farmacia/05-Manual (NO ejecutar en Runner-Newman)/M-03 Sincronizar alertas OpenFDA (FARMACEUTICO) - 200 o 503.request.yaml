@@ -1,0 +1,12 @@
+$kind: http-request
+name: M-03 Sincronizar alertas OpenFDA (FARMACEUTICO) -> 200 o 503
+description: "Depende de internet y de api.fda.gov. 200: PARA-500 deja de ser PENDIENTE_INICIAL. 503: OpenFDA no disponible, el sistema no asume 'sin alertas'."
+url: "{{gateway_url}}/api/farmacia/medicamentos/4/alertas"
+method: POST
+headers:
+  Authorization: Bearer {{token_farmaceutico}}
+scripts:
+  - type: afterResponse
+    code: pm.test("Status in [200, 503]", () => pm.expect([200, 503]).to.include(pm.response.code));
+    language: text/javascript
+order: 3000

@@ -1,0 +1,3 @@
+$kind: collection
+description: "Reglas del dominio: casos normales, limites y rechazos. Cada item corresponde a una regla de la seccion 4 (ver matriz de trazabilidad 12.6)."
+order: 4000

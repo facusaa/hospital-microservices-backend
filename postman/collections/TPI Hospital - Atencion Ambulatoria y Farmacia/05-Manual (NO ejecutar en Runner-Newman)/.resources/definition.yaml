@@ -1,0 +1,4 @@
+$kind: collection
+name: 05-Manual (NO ejecutar en Runner/Newman)
+description: "Requieren detener contenedores o Internet, o cambian estado de forma irreversible (M-03). Ejecutar de a uno, siguiendo la descripcion de cada request. Para repetir la demo: docker compose down -v && docker compose up -d."
+order: 6000

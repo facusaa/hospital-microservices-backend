@@ -1,0 +1,14 @@
+$kind: http-request
+name: "N-17 Aptitud: con alerta (CLOP-75) -> 200 apto=false"
+url: "{{gateway_url}}/api/farmacia/medicamentos/CLOP-75/aptitud"
+method: GET
+headers:
+  Authorization: Bearer {{token_prof1}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test("apto=false y alertaActiva", () => { pm.expect(j.apto).to.eql(false); pm.expect(j.alertaActiva).to.eql(true); });
+    language: text/javascript
+order: 18000

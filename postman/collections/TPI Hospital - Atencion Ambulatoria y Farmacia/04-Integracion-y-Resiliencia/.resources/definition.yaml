@@ -1,0 +1,3 @@
+$kind: collection
+description: Automatica y repetible (I-01 crea una prescripcion nueva por corrida).
+order: 5000

@@ -1,0 +1,22 @@
+$kind: http-request
+name: S-04 PROFESIONAL dispensa -> 403
+url: "{{gateway_url}}/api/farmacia/dispensaciones"
+method: POST
+headers:
+  Authorization: Bearer {{token_prof1}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"solicitudId": "00000000-0000-4000-8000-000000000001", "prescripcionId": 2, "farmaceuticoMatricula": "F-88412"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 403", () => pm.response.to.have.status(403));
+      pm.test("Content-Type application/problem+json", () => pm.expect(pm.response.headers.get("Content-Type")).to.include("problem+json"));
+      pm.test("ProblemDetail con campos obligatorios", () => {
+        const j = pm.response.json();
+        ["type","title","status","detail","instance","timestamp"].forEach(k => pm.expect(j, k).to.have.property(k));
+        pm.expect(j.status).to.eql(403);
+      });
+    language: text/javascript
+order: 4000

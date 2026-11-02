@@ -1,0 +1,14 @@
+$kind: http-request
+name: "N-16 Aptitud: medicamento apto (AMOX-500) -> 200 apto=true"
+url: "{{gateway_url}}/api/farmacia/medicamentos/AMOX-500/aptitud"
+method: GET
+headers:
+  Authorization: Bearer {{token_prof1}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 200", () => pm.response.to.have.status(200));
+      const j = pm.response.json();
+      pm.test("apto=true", () => pm.expect(j.apto).to.eql(true));
+    language: text/javascript
+order: 17000

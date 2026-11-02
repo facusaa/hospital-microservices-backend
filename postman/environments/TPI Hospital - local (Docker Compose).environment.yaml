@@ -1,0 +1,34 @@
+name: TPI Hospital - local (Docker Compose)
+values:
+  - key: gateway_url
+    value: 'http://localhost:9000'
+  - key: keycloak_url
+    value: 'http://localhost:8080'
+  - key: realm
+    value: hospital-realm
+  - key: client_id
+    value: hospital-api-client
+  - key: user_admin
+    value: admin.hospital
+  - key: pass_admin
+    value: dev1234
+  - key: user_operador
+    value: operador1
+  - key: pass_operador
+    value: dev1234
+  - key: user_prof1
+    value: dr.gomez
+  - key: pass_prof1
+    value: dev1234
+  - key: user_prof2
+    value: dr.fernandez
+  - key: pass_prof2
+    value: dev1234
+  - key: user_farmaceutico
+    value: farmaceutico1
+  - key: pass_farmaceutico
+    value: dev1234
+  - key: ms_farmacia_client_id
+    value: ms-farmacia-client
+  - key: ms_farmacia_client_secret
+    value: dev-farmacia-secret

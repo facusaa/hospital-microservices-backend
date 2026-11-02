@@ -1,0 +1,4 @@
+$kind: collection
+name: 01-Flujo-Central (turno -> consulta -> prescripcion -> dispensacion)
+description: Proceso central del MVP de punta a punta. Ejecutar en orden (Runner/Newman). Crea paciente y turno nuevos en cada corrida, por lo que es repetible.
+order: 2000

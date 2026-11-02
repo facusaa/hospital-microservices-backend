@@ -1,0 +1,20 @@
+$kind: http-request
+name: I-01 Emision con aptitud no concluyente (PARA-500) -> 201 con validacionFarmacia=PENDIENTE
+description: "Error de integracion CONTROLADO sin detener contenedores: ms-farmacia responde 503 para un medicamento PENDIENTE_INICIAL y ms-atencion aplica el fallback. Crea una prescripcion nueva por ejecucion."
+url: "{{gateway_url}}/api/atencion/prescripciones"
+method: POST
+headers:
+  Authorization: Bearer {{token_prof1}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"consultaId": 2, "medicamentoCodigo": "PARA-500", "cantidadIndicada": 10, "duracionDias": 5, "posologia": "1 comprimido cada 8 horas"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      const j = pm.response.json();
+      pm.test("EMITIDA con validacion PENDIENTE (fallback)", () => { pm.expect(j.estado).to.eql("EMITIDA"); pm.expect(j.validacionFarmacia).to.eql("PENDIENTE"); });
+      pm.test("Incluye advertencia", () => pm.expect(j.advertencia).to.be.a("string"));
+    language: text/javascript
+order: 1000

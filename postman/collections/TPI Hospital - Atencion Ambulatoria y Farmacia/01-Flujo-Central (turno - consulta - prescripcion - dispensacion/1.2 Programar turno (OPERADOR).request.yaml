@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{gateway_url}}/api/atencion/turnos"
+method: POST
+headers:
+  Authorization: Bearer {{token_operador}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "pacienteId": {{paciente_id}},
+      "profesionalId": 1,
+      "fechaHoraInicio": "{{turno_inicio}}",
+      "duracionMinutos": 30
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const d = new Date(Date.UTC(2031, 0, 1) + Math.floor(Math.random() * 3650) * 86400000);
+      const p = n => String(n).padStart(2, "0");
+      pm.collectionVariables.set("turno_inicio", `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}T09:00:00`);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status 201", () => pm.response.to.have.status(201));
+      const j = pm.response.json();
+      pm.test("Estado PROGRAMADO", () => pm.expect(j.estado).to.eql("PROGRAMADO"));
+      pm.test("fechaHoraFin = inicio + 30 min", () => pm.expect(j.fechaHoraFin.substring(11, 16)).to.eql("09:30"));
+      pm.collectionVariables.set("turno_id", j.turnoId);
+    language: text/javascript
+order: 2000

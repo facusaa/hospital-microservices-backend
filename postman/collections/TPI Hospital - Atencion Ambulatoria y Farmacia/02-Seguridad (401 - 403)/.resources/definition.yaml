@@ -1,0 +1,4 @@
+$kind: collection
+name: 02-Seguridad (401 / 403)
+description: Casos sin credenciales y con permisos insuficientes. Cada caso corresponde a una celda 'denegado' de la matriz 7.3 de la especificacion.
+order: 3000

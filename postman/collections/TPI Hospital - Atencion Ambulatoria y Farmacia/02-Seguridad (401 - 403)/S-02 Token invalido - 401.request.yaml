@@ -1,0 +1,11 @@
+$kind: http-request
+name: S-02 Token invalido -> 401
+url: "{{gateway_url}}/api/atencion/prescripciones/1"
+method: GET
+headers:
+  Authorization: "{{bearer_token_15ax}}"
+scripts:
+  - type: afterResponse
+    code: pm.test("Status 401", () => pm.response.to.have.status(401));
+    language: text/javascript
+order: 2000
