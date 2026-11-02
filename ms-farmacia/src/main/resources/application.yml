@@ -1,0 +1,54 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: ms-farmacia
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/bd_farmacia}
+    username: ${SPRING_DATASOURCE_USERNAME:user_farmacia}
+    password: ${SPRING_DATASOURCE_PASSWORD:password_farmacia}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # El esquema lo crea docker/initdb. Para un arranque sin initdb usar: update (o ejecutar db/schema-farmacia.sql)
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8080/realms/hospital-realm/protocol/openid-connect/certs}
+
+app:
+  service:
+    atencion:
+      url: ${APP_SERVICE_ATENCION_URL:http://localhost:8081}
+  oauth2:
+    token-uri: ${APP_OAUTH2_TOKEN_URI:http://localhost:8080/realms/hospital-realm/protocol/openid-connect/token}
+    client-id: ${APP_OAUTH2_CLIENT_ID:ms-farmacia-client}
+    client-secret: ${APP_OAUTH2_CLIENT_SECRET:dev-farmacia-secret}
+  openfda:
+    base-url: ${APP_OPENFDA_BASE_URL:https://api.fda.gov/drug/enforcement.json}
+    api-key: ${APP_OPENFDA_API_KEY:}
+    refresh-delay-ms: ${APP_OPENFDA_REFRESH_DELAY_MS:21600000}
+    initial-delay-ms: ${APP_OPENFDA_INITIAL_DELAY_MS:120000}
+  http:
+    connect-timeout-ms: 3000
+    read-timeout-ms: 5000
+  reconciliacion:
+    delay-ms: ${APP_RECONCILIACION_DELAY_MS:60000}
+    initial-delay-ms: 30000
+    grace-ms: 10000
+  mantenimiento:
+    lotes-delay-ms: ${APP_MANTENIMIENTO_LOTES_DELAY_MS:3600000}
+
+management:
+  endpoints.web.exposure.include: health,info
+  endpoint.health.probes.enabled: true
+
+springdoc:
+  swagger-ui.path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [%X{correlationId:-}]"
