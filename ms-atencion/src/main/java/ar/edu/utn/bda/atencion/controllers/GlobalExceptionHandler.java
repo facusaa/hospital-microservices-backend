@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.HashMap;
@@ -65,6 +66,21 @@ public class GlobalExceptionHandler {
                 .body(pd);
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        ProblemDetail pd = ProblemDetailBuilder.build(
+                HttpStatus.FORBIDDEN,
+                "acceso-denegado",
+                "Acceso Denegado por Regla de Autorización",
+                "El token es válido pero no posee el rol requerido para este recurso.",
+                request.getRequestURI(),
+                "ACCESO_DENEGADO",
+                MDC.get("correlationId"));
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(pd);
+    }
     @ExceptionHandler(AccesoProhibidoException.class)
     public ResponseEntity<ProblemDetail> handleAccesoProhibido(AccesoProhibidoException ex, HttpServletRequest request) {
         ProblemDetail pd = ProblemDetailBuilder.build(
