@@ -710,7 +710,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer token.invalido.firma"
+                "value": "Bearer token_invalido"
               }
             ],
             "url": "{{gateway_url}}/api/atencion/prescripciones/1"
