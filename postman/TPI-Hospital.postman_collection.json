@@ -696,6 +696,15 @@
           "name": "S-02 Token invalido -> 401",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer token_invalido' });"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -707,12 +716,7 @@
           ],
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer token_invalido"
-              }
-            ],
+            "header": [],
             "url": "{{gateway_url}}/api/atencion/prescripciones/1"
           }
         },
