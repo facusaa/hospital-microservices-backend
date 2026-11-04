@@ -56,13 +56,16 @@ public class AlertaService {
         return tx.execute(st -> res.exito() ? aplicarExito(id, res) : aplicarFallo(id, res.error()));
     }
 
-    /** Refresco periÃ³dico del catÃ¡logo completo (lo invoca el scheduler). */
+    /** Refresco periódico del catálogo clasificado (lo invoca el scheduler). */
     public void sincronizarTodos() {
         for (Medicamento m : medicamentos.findAll()) {
+            if (m.getEstadoRevisionFda() == EstadoRevisionFda.PENDIENTE_INICIAL) {
+                continue;
+            }
             try {
                 sincronizar(m);
             } catch (RuntimeException e) {
-                log.warn("FallÃ³ la sincronizaciÃ³n de {}: {}", m.getCodigoCatalogo(), e.getMessage());
+                log.warn("Falló la sincronización de {}: {}", m.getCodigoCatalogo(), e.getMessage());
             }
         }
     }
