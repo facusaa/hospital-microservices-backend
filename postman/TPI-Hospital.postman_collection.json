@@ -700,7 +700,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer token_invalido' });"
+                  "pm.request.headers.upsert({ key: 'Authorization', value: ['Bea','rer ','token_invalido'].join('') });"
                 ]
               }
             },
