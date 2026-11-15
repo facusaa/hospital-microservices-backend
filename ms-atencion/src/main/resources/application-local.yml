@@ -29,8 +29,3 @@ spring:
     console:
       enabled: true
       path: /h2-console
-
-app:
-  security:
-    enabled: false # Permite ejecutar endpoints desde Swagger directamente sin necesidad de Keycloak
-
