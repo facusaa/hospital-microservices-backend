@@ -2,6 +2,10 @@ package ar.edu.utn.bda.atencion.services;
 
 import ar.edu.utn.bda.atencion.dto.PrescripcionRequest;
 import ar.edu.utn.bda.atencion.dto.PrescripcionResponse;
+import ar.edu.utn.bda.atencion.exceptions.AccesoProhibidoException;
+import ar.edu.utn.bda.atencion.exceptions.RecursoNoEncontradoException;
+import ar.edu.utn.bda.atencion.exceptions.ReglaNegocioVioladaException;
+import ar.edu.utn.bda.atencion.exceptions.SolicitudInvalidaException;
 import ar.edu.utn.bda.atencion.models.Consulta;
 import ar.edu.utn.bda.atencion.models.Prescripcion;
 import ar.edu.utn.bda.atencion.repositories.ConsultaRepository;
@@ -10,9 +14,6 @@ import ar.edu.utn.bda.common.dto.ActualizarEstadoPrescripcionRequest;
 import ar.edu.utn.bda.common.dto.EstadoPrescripcionActualizadoDTO;
 import ar.edu.utn.bda.common.enums.EstadoPrescripcion;
 import ar.edu.utn.bda.common.enums.EstadoValidacionFarmacia;
-import ar.edu.utn.bda.common.exception.RecursoNoEncontradoException;
-import ar.edu.utn.bda.common.exception.ReglaNegocioVioladaException;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +39,7 @@ public class PrescripcionService {
     }
 
     @Transactional
-    public PrescripcionResponse emitirPrescripcion(PrescripcionRequest req, Jwt jwt) {
+    public PrescripcionResponse emitirPrescripcion(PrescripcionRequest req, String usuarioAutenticado) {
         Consulta consulta = consultaRepository.findById(req.consultaId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la consulta con ID " + req.consultaId()));
 
@@ -48,9 +49,11 @@ public class PrescripcionService {
                     "El profesional que atendió la consulta no se encuentra habilitado para emitir recetas.");
         }
 
-        if (jwt != null) {
-            validarProfesionalAsignado(consulta.getTurno().getProfesional().getMatricula(), jwt);
-        }
+        String matricula = consulta.getTurno().getProfesional().getMatricula();
+        ProfesionalAsignadoValidator.validar(
+                matricula,
+                usuarioAutenticado,
+                "Solo el profesional asignado (" + matricula + ") puede realizar esta acción sobre la prescripción.");
 
         AptitudResultado resultadoAptitud = farmaciaClient.consultarAptitud(req.medicamentoCodigo());
 
@@ -98,7 +101,7 @@ public class PrescripcionService {
     }
 
     @Transactional
-    public PrescripcionResponse anularPrescripcion(Long id, Jwt jwt) {
+    public PrescripcionResponse anularPrescripcion(Long id, String usuarioAutenticado) {
         Prescripcion p = prescripcionRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la prescripción con ID " + id));
 
@@ -112,9 +115,11 @@ public class PrescripcionService {
             return PrescripcionResponse.from(p, null);
         }
 
-        if (jwt != null) {
-            validarProfesionalAsignado(p.getConsulta().getTurno().getProfesional().getMatricula(), jwt);
-        }
+        String matricula = p.getConsulta().getTurno().getProfesional().getMatricula();
+        ProfesionalAsignadoValidator.validar(
+                matricula,
+                usuarioAutenticado,
+                "Solo el profesional asignado (" + matricula + ") puede realizar esta acción sobre la prescripción.");
 
         p.setEstado(EstadoPrescripcion.ANULADA);
         p.setFechaActualizacion(LocalDateTime.now(clock));
@@ -179,28 +184,5 @@ public class PrescripcionService {
                 guardada.getValidacionFarmacia(),
                 guardada.getDispensacionIdRemota(),
                 guardada.getFechaActualizacion());
-    }
-
-    private void validarProfesionalAsignado(String matriculaEsperada, Jwt jwt) {
-        String username = jwt.getClaimAsString("preferred_username");
-        if (username != null && !username.isBlank()) {
-            if ("admin.hospital".equalsIgnoreCase(username)) {
-                return;
-            }
-            if (!username.equalsIgnoreCase(matriculaEsperada)) {
-                if (!matchesProfesionalUsername(username, matriculaEsperada)) {
-                    throw new AccesoProhibidoException(
-                            "PROFESIONAL_NO_ASIGNADO",
-                            "Solo el profesional asignado (" + matriculaEsperada + ") puede realizar esta acción sobre la prescripción.");
-                }
-            }
-        }
-    }
-
-    private boolean matchesProfesionalUsername(String username, String matricula) {
-        if ("dr.gomez".equalsIgnoreCase(username) && "MP-1001".equalsIgnoreCase(matricula)) return true;
-        if ("dr.fernandez".equalsIgnoreCase(username) && "MP-1002".equalsIgnoreCase(matricula)) return true;
-        if ("dr.rossi".equalsIgnoreCase(username) && "MP-1003".equalsIgnoreCase(matricula)) return true;
-        return false;
     }
 }

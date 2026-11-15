@@ -1,13 +1,12 @@
 package ar.edu.utn.bda.atencion.services;
 
 import ar.edu.utn.bda.atencion.config.AppProperties;
+import ar.edu.utn.bda.atencion.exceptions.ServicioExternoNoDisponibleException;
 import ar.edu.utn.bda.common.dto.AptitudMedicamentoDTO;
-import ar.edu.utn.bda.common.exception.ServicioExternoNoDisponibleException;
 import ar.edu.utn.bda.common.http.HttpHeadersConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -19,12 +18,10 @@ public class FarmaciaClient {
 
     private final RestClient restClient;
     private final AppProperties props;
-    private final ServiceTokenProvider tokenProvider;
 
-    public FarmaciaClient(RestClient restClient, AppProperties props, ServiceTokenProvider tokenProvider) {
+    public FarmaciaClient(RestClient restClient, AppProperties props) {
         this.restClient = restClient;
         this.props = props;
-        this.tokenProvider = tokenProvider;
     }
 
     public AptitudResultado consultarAptitud(String medicamentoCodigo) {
@@ -34,10 +31,8 @@ public class FarmaciaClient {
         }
 
         try {
-            String token = tokenProvider.obtenerToken();
             RestClient.RequestHeadersSpec<?> spec = restClient.get()
-                    .uri(props.service().farmaciaUrl() + "/api/farmacia/medicamentos/{codigo}/aptitud", medicamentoCodigo)
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+                    .uri(props.service().farmaciaUrl() + "/api/farmacia/medicamentos/{codigo}/aptitud", medicamentoCodigo);
 
             String correlationId = MDC.get("correlationId");
             if (correlationId != null) {
@@ -63,7 +58,7 @@ public class FarmaciaClient {
                         "INTEGRACION_INESPERADA",
                         "ms-farmacia respondió HTTP " + status + " al consultar la aptitud del medicamento.");
             });
-        } catch (ServiceTokenProvider.TokenNoDisponibleException | RestClientException e) {
+        } catch (RestClientException e) {
             log.warn("Aptitud no concluyente para '{}': {}", medicamentoCodigo, e.getMessage());
             return AptitudResultado.noConcluyente(e.getMessage());
         }

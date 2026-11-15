@@ -4,8 +4,8 @@ import ar.edu.utn.bda.atencion.dto.PacienteRequest;
 import ar.edu.utn.bda.atencion.dto.PacienteResponse;
 import ar.edu.utn.bda.atencion.models.Paciente;
 import ar.edu.utn.bda.atencion.repositories.PacienteRepository;
-import ar.edu.utn.bda.common.exception.RecursoNoEncontradoException;
-import ar.edu.utn.bda.common.exception.ReglaNegocioVioladaException;
+import ar.edu.utn.bda.atencion.exceptions.RecursoNoEncontradoException;
+import ar.edu.utn.bda.atencion.exceptions.ReglaNegocioVioladaException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
