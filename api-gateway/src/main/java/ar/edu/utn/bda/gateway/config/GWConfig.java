@@ -19,12 +19,16 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.context.ReactiveSecurityContextHolder;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.ServerAuthenticationEntryPoint;
@@ -38,6 +42,7 @@ import java.util.UUID;
 public class GWConfig {
 
     private static final String CORRELATION_HEADER = HttpHeadersConstants.CORRELATION_ID;
+    private static final String AUTHENTICATED_USER_HEADER = HttpHeadersConstants.AUTHENTICATED_USER;
 
     private final ObjectMapper objectMapper;
 
@@ -67,11 +72,36 @@ public class GWConfig {
                 .authorizeExchange(exchanges -> exchanges
                         // Documentación OpenAPI, Swagger y Actuator de monitoreo públicos
                         .pathMatchers("/actuator/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        // El endpoint de cambio de estado de prescripción es exclusivo para comunicación interna M2M
+
+                        // Reglas RBAC de ms-atencion (centralizadas en el API Gateway)
+                        .pathMatchers(HttpMethod.POST, "/api/atencion/pacientes").hasAnyRole("OPERADOR", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/atencion/pacientes/**").hasAnyRole("OPERADOR", "PROFESIONAL", "ADMIN")
+                        .pathMatchers(HttpMethod.POST, "/api/atencion/profesionales").hasAnyRole("OPERADOR", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/atencion/profesionales/**").hasAnyRole("OPERADOR", "PROFESIONAL", "ADMIN")
+                        .pathMatchers(HttpMethod.POST, "/api/atencion/turnos").hasAnyRole("OPERADOR", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/atencion/turnos/**").hasAnyRole("OPERADOR", "PROFESIONAL", "ADMIN")
+                        .pathMatchers(HttpMethod.PATCH, "/api/atencion/turnos/*/estado").hasAnyRole("OPERADOR", "PROFESIONAL", "ADMIN")
+                        .pathMatchers(HttpMethod.POST, "/api/atencion/consultas").hasRole("PROFESIONAL")
+                        .pathMatchers(HttpMethod.GET, "/api/atencion/consultas/**").hasAnyRole("PROFESIONAL", "ADMIN")
+                        .pathMatchers(HttpMethod.POST, "/api/atencion/prescripciones").hasRole("PROFESIONAL")
+                        .pathMatchers(HttpMethod.GET, "/api/atencion/prescripciones/**").hasAnyRole("PROFESIONAL", "FARMACEUTICO", "ADMIN", "MS_FARMACIA")
+                        .pathMatchers(HttpMethod.PATCH, "/api/atencion/prescripciones/*/anular").hasAnyRole("PROFESIONAL", "ADMIN")
                         .pathMatchers(HttpMethod.PATCH, "/api/atencion/prescripciones/*/estado").hasRole("MS_FARMACIA")
-                        // Reglas de acceso por dominio en el Gateway
-                        .pathMatchers("/api/atencion/**").hasAnyRole("ADMIN", "OPERADOR", "ADMINISTRATIVO", "PROFESIONAL", "MEDICO", "FARMACEUTICO", "MS_FARMACIA")
-                        .pathMatchers("/api/farmacia/**").hasAnyRole("ADMIN", "FARMACEUTICO", "PROFESIONAL", "MEDICO", "MS_ATENCION")
+                        .pathMatchers("/api/atencion/**").hasAnyRole("ADMIN", "OPERADOR", "PROFESIONAL", "FARMACEUTICO", "MS_FARMACIA")
+
+                        // Reglas RBAC de ms-farmacia (centralizadas en el API Gateway)
+                        .pathMatchers(HttpMethod.POST, "/api/farmacia/medicamentos").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/farmacia/medicamentos").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/farmacia/medicamentos/*/aptitud").hasAnyRole("PROFESIONAL", "FARMACEUTICO", "ADMIN", "MS_ATENCION")
+                        .pathMatchers(HttpMethod.POST, "/api/farmacia/medicamentos/*/alertas").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/farmacia/medicamentos/*/alertas").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.POST, "/api/farmacia/lotes").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/farmacia/inventario").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.POST, "/api/farmacia/dispensaciones").hasRole("FARMACEUTICO")
+                        .pathMatchers(HttpMethod.GET, "/api/farmacia/dispensaciones/**").hasAnyRole("FARMACEUTICO", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/farmacia/auditoria").hasAnyRole("ADMIN", "FARMACEUTICO")
+                        .pathMatchers("/api/farmacia/**").hasAnyRole("ADMIN", "FARMACEUTICO", "PROFESIONAL", "MS_ATENCION")
+
                         .anyExchange().authenticated()
                 )
                 .exceptionHandling(exceptions -> exceptions
@@ -101,6 +131,38 @@ public class GWConfig {
             exchange.getResponse().getHeaders().set(CORRELATION_HEADER, finalCorrelationId);
             return chain.filter(exchange.mutate().request(requestMutado).build());
         };
+    }
+
+    /**
+     * Extrae el usuario autenticado (preferred_username) del JWT validado en el Gateway
+     * y lo propaga hacia los microservicios en un header HTTP plano (X-Authenticated-User),
+     * eliminando la necesidad de manejar JWT dentro de ms-atencion y ms-farmacia.
+     */
+    @Bean
+    @Order(Ordered.LOWEST_PRECEDENCE - 10)
+    public GlobalFilter authenticatedUserHeaderGlobalFilter() {
+        return (exchange, chain) -> ReactiveSecurityContextHolder.getContext()
+                .map(SecurityContext::getAuthentication)
+                .filter(JwtAuthenticationToken.class::isInstance)
+                .cast(JwtAuthenticationToken.class)
+                .map(jwtAuth -> {
+                    String preferredUsername = jwtAuth.getToken().getClaimAsString("preferred_username");
+                    return (preferredUsername != null && !preferredUsername.isBlank())
+                            ? preferredUsername
+                            : jwtAuth.getName();
+                })
+                .defaultIfEmpty("")
+                .flatMap(username -> {
+                    ServerHttpRequest mutated = exchange.getRequest().mutate()
+                            .headers(headers -> {
+                                headers.remove(AUTHENTICATED_USER_HEADER);
+                                if (!username.isBlank()) {
+                                    headers.set(AUTHENTICATED_USER_HEADER, username);
+                                }
+                            })
+                            .build();
+                    return chain.filter(exchange.mutate().request(mutated).build());
+                });
     }
 
     private Converter<Jwt, Mono<AbstractAuthenticationToken>> grantedAuthoritiesExtractor() {

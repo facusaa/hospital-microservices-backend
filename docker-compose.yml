@@ -68,15 +68,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db-atencion:5432/bd_atencion
       SPRING_DATASOURCE_USERNAME: user_atencion
       SPRING_DATASOURCE_PASSWORD: password_atencion
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/hospital-realm/protocol/openid-connect/certs
       APP_SERVICE_FARMACIA_URL: http://ms-farmacia:8082
-      APP_OAUTH2_TOKEN_URI: http://keycloak:8080/realms/hospital-realm/protocol/openid-connect/token
-      APP_OAUTH2_CLIENT_ID: ms-atencion-client
-      APP_OAUTH2_CLIENT_SECRET: dev-atencion-secret
     depends_on:
       db-atencion:
-        condition: service_healthy
-      keycloak:
         condition: service_healthy
     restart: on-failure
     networks:
@@ -94,17 +88,11 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db-farmacia:5432/bd_farmacia
       SPRING_DATASOURCE_USERNAME: user_farmacia
       SPRING_DATASOURCE_PASSWORD: password_farmacia
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/hospital-realm/protocol/openid-connect/certs
       APP_SERVICE_ATENCION_URL: http://ms-atencion:8081
       APP_OPENFDA_BASE_URL: https://api.fda.gov/drug/enforcement.json
-      APP_OAUTH2_TOKEN_URI: http://keycloak:8080/realms/hospital-realm/protocol/openid-connect/token
-      APP_OAUTH2_CLIENT_ID: ms-farmacia-client
-      APP_OAUTH2_CLIENT_SECRET: dev-farmacia-secret
       APP_RECONCILIACION_DELAY_MS: 60000
     depends_on:
       db-farmacia:
-        condition: service_healthy
-      keycloak:
         condition: service_healthy
     restart: on-failure
     networks:
