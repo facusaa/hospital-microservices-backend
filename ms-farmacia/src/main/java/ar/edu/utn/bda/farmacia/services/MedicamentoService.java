@@ -1,8 +1,8 @@
 package ar.edu.utn.bda.farmacia.services;
 
 import ar.edu.utn.bda.farmacia.models.Medicamento;
-import ar.edu.utn.bda.farmacia.services.RecursoNoEncontradoException;
-import ar.edu.utn.bda.farmacia.services.ReglaNegocioException;
+import ar.edu.utn.bda.farmacia.exceptions.RecursoNoEncontradoException;
+import ar.edu.utn.bda.farmacia.exceptions.ReglaNegocioException;
 import ar.edu.utn.bda.farmacia.repositories.AlertaMedicamentoRepository;
 import ar.edu.utn.bda.farmacia.repositories.MedicamentoRepository;
 import ar.edu.utn.bda.farmacia.dto.AlertaResponse;

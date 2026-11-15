@@ -4,7 +4,7 @@ import ar.edu.utn.bda.farmacia.dto.ActualizarEstadoRequest;
 import ar.edu.utn.bda.farmacia.services.AtencionClient;
 import ar.edu.utn.bda.farmacia.config.CorrelationIdFilter;
 import ar.edu.utn.bda.farmacia.models.*;
-import ar.edu.utn.bda.farmacia.services.RespuestaRemotaException;
+import ar.edu.utn.bda.farmacia.exceptions.RespuestaRemotaException;
 import ar.edu.utn.bda.farmacia.repositories.NotificacionPendienteRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

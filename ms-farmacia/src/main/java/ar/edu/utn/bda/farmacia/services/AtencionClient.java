@@ -1,10 +1,11 @@
 package ar.edu.utn.bda.farmacia.services;
 
+import ar.edu.utn.bda.common.http.HttpHeadersConstants;
 import ar.edu.utn.bda.farmacia.dto.ActualizarEstadoRequest;
 import ar.edu.utn.bda.farmacia.dto.PrescripcionRemota;
-import ar.edu.utn.bda.farmacia.services.RecursoNoEncontradoException;
-import ar.edu.utn.bda.farmacia.services.RespuestaRemotaException;
-import ar.edu.utn.bda.farmacia.services.ServicioNoDisponibleException;
+import ar.edu.utn.bda.farmacia.exceptions.RecursoNoEncontradoException;
+import ar.edu.utn.bda.farmacia.exceptions.RespuestaRemotaException;
+import ar.edu.utn.bda.farmacia.exceptions.ServicioNoDisponibleException;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
@@ -13,17 +14,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
-/** Cliente de ms-atencion. Siempre usa el token tÃ©cnico MS_FARMACIA y propaga X-Correlation-ID. */
+/** Cliente de ms-atencion. Propaga X-Correlation-ID en la comunicación interna. */
 @Component
 public class AtencionClient {
-    public static final String CORRELATION_HEADER = "X-Correlation-ID";
+    public static final String CORRELATION_HEADER = HttpHeadersConstants.CORRELATION_ID;
 
     private final RestClient rest;
-    private final TokenProvider tokens;
 
-    public AtencionClient(@Qualifier("atencionRestClient") RestClient rest, TokenProvider tokens) {
+    public AtencionClient(@Qualifier("atencionRestClient") RestClient rest) {
         this.rest = rest;
-        this.tokens = tokens;
     }
 
     /** GET /api/atencion/prescripciones/{id}. 404 -> RecursoNoEncontrado; cualquier otra falla -> ServicioNoDisponible (503). */
@@ -36,11 +35,11 @@ public class AtencionClient {
                     .exchange((req, res) -> {
                         int s = res.getStatusCode().value();
                         if (s == 200) return res.bodyTo(PrescripcionRemota.class);
-                        if (s == 404) throw new RecursoNoEncontradoException("La prescripciÃ³n " + id + " no existe en ms-atencion");
+                        if (s == 404) throw new RecursoNoEncontradoException("La prescripción " + id + " no existe en ms-atencion");
                         throw new ServicioNoDisponibleException(
-                                "ms-atencion respondiÃ³ HTTP " + s + " al consultar la prescripciÃ³n " + id);
+                                "ms-atencion respondió HTTP " + s + " al consultar la prescripción " + id);
                     });
-            if (p == null) throw new ServicioNoDisponibleException("ms-atencion devolviÃ³ una respuesta vacÃ­a");
+            if (p == null) throw new ServicioNoDisponibleException("ms-atencion devolvió una respuesta vacía");
             return p;
         } catch (RestClientException e) {
             throw new ServicioNoDisponibleException("No se pudo contactar a ms-atencion: " + e.getMessage(), e);
@@ -62,9 +61,9 @@ public class AtencionClient {
                         int s = res.getStatusCode().value();
                         if (res.getStatusCode().is2xxSuccessful()) return Boolean.TRUE;
                         if (s == 400 || s == 404 || s == 409) {
-                            throw new RespuestaRemotaException(s, "ms-atencion rechazÃ³ la notificaciÃ³n con HTTP " + s);
+                            throw new RespuestaRemotaException(s, "ms-atencion rechazó la notificación con HTTP " + s);
                         }
-                        throw new ServicioNoDisponibleException("ms-atencion respondiÃ³ HTTP " + s + " al notificar estado");
+                        throw new ServicioNoDisponibleException("ms-atencion respondió HTTP " + s + " al notificar estado");
                     });
         } catch (RestClientException e) {
             throw new ServicioNoDisponibleException("No se pudo contactar a ms-atencion: " + e.getMessage(), e);
@@ -72,7 +71,6 @@ public class AtencionClient {
     }
 
     private void cabeceras(HttpHeaders h) {
-        h.setBearerAuth(tokens.getToken());
         String cid = MDC.get("correlationId");
         if (cid != null) h.set(CORRELATION_HEADER, cid);
     }

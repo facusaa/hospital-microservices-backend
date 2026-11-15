@@ -1,4 +1,4 @@
-package ar.edu.utn.bda.farmacia.services;
+package ar.edu.utn.bda.farmacia.exceptions;
 
 public class ServicioNoDisponibleException extends RuntimeException {
     public ServicioNoDisponibleException(String message) { super(message); }

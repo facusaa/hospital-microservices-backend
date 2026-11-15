@@ -2,6 +2,7 @@ package ar.edu.utn.bda.atencion.services;
 
 import ar.edu.utn.bda.atencion.dto.ConsultaRequest;
 import ar.edu.utn.bda.atencion.dto.ConsultaResponse;
+import ar.edu.utn.bda.atencion.exceptions.ReglaNegocioVioladaException;
 import ar.edu.utn.bda.atencion.models.Consulta;
 import ar.edu.utn.bda.atencion.models.EstadoTurno;
 import ar.edu.utn.bda.atencion.models.Paciente;
@@ -9,7 +10,6 @@ import ar.edu.utn.bda.atencion.models.Profesional;
 import ar.edu.utn.bda.atencion.models.Turno;
 import ar.edu.utn.bda.atencion.repositories.ConsultaRepository;
 import ar.edu.utn.bda.atencion.repositories.TurnoRepository;
-import ar.edu.utn.bda.common.exception.ReglaNegocioVioladaException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -29,7 +28,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -68,8 +66,6 @@ class ConsultaServiceTest {
     @DisplayName("Registra consulta y cambia el turno a ATENDIDO de forma atómica")
     void registrarConsultaExitoso() {
         ConsultaRequest req = new ConsultaRequest(50L, "Diagnóstico faringitis aguda.");
-        Jwt jwt = mock(Jwt.class);
-        when(jwt.getClaimAsString("preferred_username")).thenReturn("dr.gomez");
 
         when(turnoRepository.findByIdForUpdate(50L)).thenReturn(Optional.of(turno));
         when(consultaRepository.existsByTurnoId(50L)).thenReturn(false);
@@ -79,7 +75,7 @@ class ConsultaServiceTest {
             return c;
         });
 
-        ConsultaResponse resp = consultaService.registrarConsulta(req, jwt);
+        ConsultaResponse resp = consultaService.registrarConsulta(req, "dr.gomez");
 
         assertThat(resp).isNotNull();
         assertThat(resp.consultaId()).isEqualTo(200L);

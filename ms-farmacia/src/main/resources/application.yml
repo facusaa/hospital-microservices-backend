@@ -13,22 +13,11 @@ spring:
     hibernate:
       # El esquema lo crea docker/initdb. Para un arranque sin initdb usar: update (o ejecutar db/schema-farmacia.sql)
       ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: ${SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI:http://localhost:8080/realms/hospital-realm/protocol/openid-connect/certs}
 
 app:
-  security:
-    enabled: ${APP_SECURITY_ENABLED:true}
   service:
     atencion:
       url: ${APP_SERVICE_ATENCION_URL:http://localhost:8081}
-  oauth2:
-    token-uri: ${APP_OAUTH2_TOKEN_URI:http://localhost:8080/realms/hospital-realm/protocol/openid-connect/token}
-    client-id: ${APP_OAUTH2_CLIENT_ID:ms-farmacia-client}
-    client-secret: ${APP_OAUTH2_CLIENT_SECRET:dev-farmacia-secret}
   openfda:
     base-url: ${APP_OPENFDA_BASE_URL:https://api.fda.gov/drug/enforcement.json}
     api-key: ${APP_OPENFDA_API_KEY:}

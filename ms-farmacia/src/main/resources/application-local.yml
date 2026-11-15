@@ -29,8 +29,6 @@ spring:
       path: /h2-console
 
 app:
-  security:
-    enabled: false
   service:
     atencion:
       url: http://localhost:8081

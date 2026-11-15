@@ -10,7 +10,7 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 
 /**
- * Se usa el cliente HTTP del JDK (no HttpURLConnection) porque este Ãºltimo no soporta el mÃ©todo PATCH,
+ * Se usa el cliente HTTP del JDK (no HttpURLConnection) porque este último no soporta el método PATCH,
  * requerido por PATCH /api/atencion/prescripciones/{id}/estado.
  */
 @Configuration
@@ -42,11 +42,6 @@ public class RestClientConfig {
 
     @Bean
     public RestClient openFdaRestClient() {
-        return RestClient.builder().requestFactory(factory()).build();
-    }
-
-    @Bean
-    public RestClient tokenRestClient() {
         return RestClient.builder().requestFactory(factory()).build();
     }
 }

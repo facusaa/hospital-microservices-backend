@@ -4,7 +4,7 @@ import ar.edu.utn.bda.farmacia.services.OpenFdaClient;
 import ar.edu.utn.bda.farmacia.dto.RecallFda;
 import ar.edu.utn.bda.farmacia.dto.ResultadoFda;
 import ar.edu.utn.bda.farmacia.models.*;
-import ar.edu.utn.bda.farmacia.services.RecursoNoEncontradoException;
+import ar.edu.utn.bda.farmacia.exceptions.RecursoNoEncontradoException;
 import ar.edu.utn.bda.farmacia.repositories.AlertaMedicamentoRepository;
 import ar.edu.utn.bda.farmacia.repositories.LoteStockRepository;
 import ar.edu.utn.bda.farmacia.repositories.MedicamentoRepository;

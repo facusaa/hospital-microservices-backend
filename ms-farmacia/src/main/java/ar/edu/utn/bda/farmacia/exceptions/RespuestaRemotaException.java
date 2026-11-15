@@ -1,4 +1,4 @@
-package ar.edu.utn.bda.farmacia.services;
+package ar.edu.utn.bda.farmacia.exceptions;
 
 /** Rechazo definitivo (4xx de negocio) de otro servicio: reintentar no tiene sentido. */
 public class RespuestaRemotaException extends RuntimeException {

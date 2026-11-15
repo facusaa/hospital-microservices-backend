@@ -2,6 +2,8 @@ package ar.edu.utn.bda.atencion.services;
 
 import ar.edu.utn.bda.atencion.dto.PrescripcionRequest;
 import ar.edu.utn.bda.atencion.dto.PrescripcionResponse;
+import ar.edu.utn.bda.atencion.exceptions.AccesoProhibidoException;
+import ar.edu.utn.bda.atencion.exceptions.ReglaNegocioVioladaException;
 import ar.edu.utn.bda.atencion.models.Consulta;
 import ar.edu.utn.bda.atencion.models.EstadoTurno;
 import ar.edu.utn.bda.atencion.models.Paciente;
@@ -14,7 +16,6 @@ import ar.edu.utn.bda.common.dto.ActualizarEstadoPrescripcionRequest;
 import ar.edu.utn.bda.common.dto.EstadoPrescripcionActualizadoDTO;
 import ar.edu.utn.bda.common.enums.EstadoPrescripcion;
 import ar.edu.utn.bda.common.enums.EstadoValidacionFarmacia;
-import ar.edu.utn.bda.common.exception.ReglaNegocioVioladaException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -35,7 +35,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -82,8 +81,6 @@ class PrescripcionServiceTest {
     @DisplayName("Emite receta como VERIFICADA cuando Farmacia responde apto")
     void emiteRecetaVerificada() {
         PrescripcionRequest req = new PrescripcionRequest(10L, "AMOX-500", 16, 8, "cada 12h");
-        Jwt jwt = mock(Jwt.class);
-        when(jwt.getClaimAsString("preferred_username")).thenReturn("dr.gomez");
 
         when(consultaRepository.findById(10L)).thenReturn(Optional.of(consulta));
         when(farmaciaClient.consultarAptitud("AMOX-500")).thenReturn(AptitudResultado.apto());
@@ -93,7 +90,7 @@ class PrescripcionServiceTest {
             return p;
         });
 
-        PrescripcionResponse resp = prescripcionService.emitirPrescripcion(req, jwt);
+        PrescripcionResponse resp = prescripcionService.emitirPrescripcion(req, "dr.gomez");
 
         assertThat(resp.prescripcionId()).isEqualTo(402L);
         assertThat(resp.estado()).isEqualTo(EstadoPrescripcion.EMITIDA);
@@ -105,8 +102,6 @@ class PrescripcionServiceTest {
     @DisplayName("Aplica fallback a PENDIENTE cuando Farmacia esta caida")
     void emiteRecetaConFallbackPendiente() {
         PrescripcionRequest req = new PrescripcionRequest(10L, "AMOX-500", 16, 8, "cada 12h");
-        Jwt jwt = mock(Jwt.class);
-        when(jwt.getClaimAsString("preferred_username")).thenReturn("dr.gomez");
 
         when(consultaRepository.findById(10L)).thenReturn(Optional.of(consulta));
         when(farmaciaClient.consultarAptitud("AMOX-500")).thenReturn(AptitudResultado.noConcluyente("Timeout al conectar"));
@@ -116,7 +111,7 @@ class PrescripcionServiceTest {
             return p;
         });
 
-        PrescripcionResponse resp = prescripcionService.emitirPrescripcion(req, jwt);
+        PrescripcionResponse resp = prescripcionService.emitirPrescripcion(req, "dr.gomez");
 
         assertThat(resp.prescripcionId()).isEqualTo(403L);
         assertThat(resp.estado()).isEqualTo(EstadoPrescripcion.EMITIDA);
@@ -125,16 +120,26 @@ class PrescripcionServiceTest {
     }
 
     @Test
+    @DisplayName("Rechaza emitir receta con 403 si el usuario autenticado no es el profesional asignado")
+    void rechazaProfesionalNoAsignado() {
+        PrescripcionRequest req = new PrescripcionRequest(10L, "AMOX-500", 16, 8, "cada 12h");
+        when(consultaRepository.findById(10L)).thenReturn(Optional.of(consulta));
+
+        assertThatThrownBy(() -> prescripcionService.emitirPrescripcion(req, "dr.fernandez"))
+                .isInstanceOf(AccesoProhibidoException.class)
+                .extracting("codigo")
+                .isEqualTo("PROFESIONAL_NO_ASIGNADO");
+    }
+
+    @Test
     @DisplayName("Rechaza emitir receta con 409 si el medicamento tiene alerta activa")
     void rechazaMedicamentoConAlerta() {
         PrescripcionRequest req = new PrescripcionRequest(10L, "CLOP-75", 28, 28, "1 por dia");
-        Jwt jwt = mock(Jwt.class);
-        when(jwt.getClaimAsString("preferred_username")).thenReturn("dr.gomez");
 
         when(consultaRepository.findById(10L)).thenReturn(Optional.of(consulta));
         when(farmaciaClient.consultarAptitud("CLOP-75")).thenReturn(AptitudResultado.noApto("Retiro Sanitario Class II"));
 
-        assertThatThrownBy(() -> prescripcionService.emitirPrescripcion(req, jwt))
+        assertThatThrownBy(() -> prescripcionService.emitirPrescripcion(req, "dr.gomez"))
                 .isInstanceOf(ReglaNegocioVioladaException.class)
                 .extracting("codigo")
                 .isEqualTo("ALERTA_SANITARIA_ACTIVA");
