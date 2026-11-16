@@ -16,7 +16,7 @@ import java.util.Set;
  * Convierte el claim 'realm_access.roles' del JWT de Keycloak en GrantedAuthorities de Spring Security
  * con el prefijo estándar 'ROLE_'.
  *
- * Mapea sinónimos de dominio (ej. PROFESIONAL &lt;-&gt; MEDICO, OPERADOR &lt;-&gt; ADMINISTRATIVO)
+ * Mapea sinónimos de dominio (ej. PROFESIONAL ; MEDICO, OPERADOR ; ADMINISTRATIVO)
  * para que anotaciones de seguridad como {@code @PreAuthorize("hasRole('MEDICO')")} o
  * {@code @PreAuthorize("hasRole('PROFESIONAL')")} funcionen de manera equivalente en los microservicios.
  */
